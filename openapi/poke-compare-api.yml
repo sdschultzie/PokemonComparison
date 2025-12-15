@@ -1,0 +1,117 @@
+openapi: 3.0.3
+servers:
+  - url: 'http://localhost/v1'
+
+components:
+  schemas:
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    ID:
+      type: integer
+      format: int64
+
+    PokemonID:
+      type: integer
+      format: int16
+
+    DateTime:
+      type: string
+      format: date-time
+
+    Privacy:
+      type: string
+      enum: [public, private, friends]
+
+    # We can add more ranking categories later such as "cutest", "most likely to win a fight", etc. So users can ranking pokemon by different criteria.
+    RankingCategory:
+      type: string
+      enum: [general]
+
+    ComparisonResult:
+      type: float
+      minimum: -1.0
+      maximum: 1.0
+
+    User:
+      type: object
+      required: [id, username, email]
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        username:
+          type: string
+        email:
+          type: string
+
+    Ranking:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/ID'
+        creator:
+          $ref: '#/components/schemas/User'
+        name:
+          type: string
+        privacy:
+          $ref: '#/components/schemas/Privacy'
+        category:
+          $ref: '#/components/schemas/RankingCategory'
+        created_at:
+          $ref: '#/components/schemas/DateTime'
+        updated_at:
+          $ref: '#/components/schemas/DateTime'
+
+    RankingList:
+      type: array
+      items:
+        $ref: '#/components/schemas/Ranking' 
+
+    PokemonComparison:
+      type: object
+      properties:
+        ranking_id:
+          $ref: '#/components/schemas/ID'
+        left_pokemon_id:
+          $ref: '#/components/schemas/PokemonID'
+        right_pokemon_id:
+          $ref: '#/components/schemas/PokemonID'
+        result:
+          $ref: '#/components/schemas/ComparisonResult'
+
+  responses:
+    DefaultError:
+      description: An unexpected error has occured
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'        
+
+paths:
+  /rankings:
+    get:
+      description: Get all rankings created by the current user
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankingList'
+        default:
+          $ref: '#/components/responses/DefaultError'
+
+    post:
+      description: Create a new ranking
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ranking'
+        default:
+          $ref: '#/components/responses/DefaultError'
+      
